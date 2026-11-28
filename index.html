@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KD Data Hub</title>
+    
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
+</head>
+
+<body>
+    <!-- Website Preloader -->
+<div id="preloader">
+
+    <div class="loader-content">
+
+        <div class="loader-logo">KD</div>
+
+        <h2>KD Data Hub</h2>
+
+        <p>Affordable Data. Easy Access.</p>
+
+        <div class="loader-spinner"></div>
+
+        <span>Please wait...</span>
+
+    </div>
+
+</div>
+
+    <!-- Navigation Bar -->
+    <header class="main-header">
+
+    <div class="logo">
+        <span class="logo-icon">KD</span>
+        <span>KD Data Hub</span>
+    </div>
+
+    <button class="menu-toggle" id="menu-toggle"
+        type="button" aria-label="Open navigation menu"
+        aria-expanded="false">
+        ☰
+    </button>
+
+    <nav id="main-nav">
+        <a href="index.html">Home</a>
+        <a href="buy-data.html">Buy Data</a>
+        <a href="track-order.html">Track Order</a>
+        <a href="#about">About Us</a>
+        <a href="#contact">Contact</a>
+    </nav>
+
+    <a href="buy-data.html" class="login-btn">Get Started</a>
+    <button id="theme-toggle" class="theme-toggle"
+    type="button" aria-label="Switch colour theme">
+    🌙
+</button>
+</header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+
+        <div class="hero-content">
+            <h1>Stay Connected, <span>Stay Online!</span></h1>
+
+            <p>
+                Buy affordable data bundles for MTN,
+                Telecel and AT networks.
+                Fast, simple and convenient.
+            </p>
+
+            <a href="buy-data.html" class="buy-btn">Buy Data Now</a>
+        </div>
+
+    </section>
+
+    <!-- Networks Section -->
+    <section class="networks">
+
+        <h2>Choose Your Network</h2>
+
+        <p>Select your preferred network to get started.</p>
+
+        <div class="network-container">
+
+            <div class="network-card">
+                <h3>MTN</h3>
+                <p>Affordable MTN data bundles.</p>
+                <button>Buy MTN</button>
+            </div>
+
+            <div class="network-card">
+                <h3>Telecel</h3>
+                <p>Get your Telecel data bundles.</p>
+                <button>Buy Telecel</button>
+            </div>
+
+            <div class="network-card">
+                <h3>AT</h3>
+                <p>Enjoy affordable AT data bundles.</p>
+                <button>Buy AT</button>
+            </div>
+
+        </div>
+
+    </section>
+    <!-- Bundle Offers Section -->
+<section class="bundle-offers">
+
+    <h2>Our Bundle Offers</h2>
+    <p>Choose your preferred network and enjoy affordable data.</p>
+
+    <!-- MTN Offers -->
+    <div class="network-offers mtn-offers">
+        <h2>MTN Bundle Offers</h2>
+
+        <div class="offers-container">
+
+            <div class="offer-card">
+                <h3>1GB</h3>
+                <h2>GH₵2.50</h2>
+                <a href="buy-data.html?network=MTN&bundle=1GB">Buy Now</a>
+            </div>
+
+            <div class="offer-card">
+                <h3>2GB</h3>
+                <h2>GH₵5.00</h2>
+                <a href="buy-data.html?network=MTN&bundle=2GB">Buy Now</a>
+            </div>
+
+            <div class="offer-card">
+                <h3>5GB</h3>
+                <h2>GH₵12.50</h2>
+                <a href="buy-data.html?network=MTN&bundle=5GB">Buy Now</a>
+            </div>
+
+            <div class="offer-card">
+                <h3>10GB</h3>
+                <h2>GH₵25.00</h2>
+                <a href="buy-data.html?network=MTN&bundle=10GB">Buy Now</a>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Telecel Offers -->
+    <div class="network-offers telecel-offers">
+        <h2>Telecel Bundle Offers</h2>
+
+        <div class="offers-container">
+
+            <div class="offer-card">
+                <h3>1GB</h3>
+                <h2>GH₵3.50</h2>
+                <a href="buy-data.html?network=Telecel&bundle=1GB">Buy Now</a>
+            </div>
+
+            <div class="offer-card">
+                <h3>2GB</h3>
+                <h2>GH₵7.00</h2>
+                <a href="buy-data.html?network=Telecel&bundle=2GB">Buy Now</a>
+            </div>
+
+            <div class="offer-card">
+                <h3>5GB</h3>
+                <h2>GH₵17.50</h2>
+                <a href="buy-data.html?network=Telecel&bundle=5GB">Buy Now</a>
+            </div>
+
+            <div class="offer-card">
+                <h3>10GB</h3>
+                <h2>GH₵35.00</h2>
+                <a href="buy-data.html?network=Telecel&bundle=10GB">Buy Now</a>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- AirtelTigo Offers -->
+    <div class="network-offers at-offers">
+        <h2>AirtelTigo Bundle Offers</h2>
+
+        <div class="offers-container">
+
+            <div class="offer-card">
+                <h3>1GB</h3>
+                <h2>GH₵3.00</h2>
+                <a href="buy-data.html?network=AT&bundle=1GB">Buy Now</a>
+            </div>
+
+            <div class="offer-card">
+                <h3>2GB</h3>
+                <h2>GH₵6.00</h2>
+                <a href="buy-data.html?network=AT&bundle=2GB">Buy Now</a>
+            </div>
+
+            <div class="offer-card">
+                <h3>5GB</h3>
+                <h2>GH₵15.00</h2>
+                <a href="buy-data.html?network=AT&bundle=5GB">Buy Now</a>
+            </div>
+
+            <div class="offer-card">
+                <h3>10GB</h3>
+                <h2>GH₵30.00</h2>
+                <a href="buy-data.html?network=AT&bundle=10GB">Buy Now</a>
+            </div>
+
+        </div>
+    </div>
+
+</section>
+<!-- About Us Section -->
+<section class="about-section" id="about">
+
+    <div class="about-content">
+
+        <h2>About KD Data Hub</h2>
+
+        <p class="about-intro">
+            Your trusted destination for affordable and convenient data bundles.
+        </p>
+
+        <p>
+            KD Data Hub is committed to making internet access easier
+            and more affordable for everyone. We provide data bundles
+            for MTN, Telecel and AT networks.
+        </p>
+
+        <p>
+            Our goal is to offer a simple purchasing experience,
+            competitive prices and reliable customer support.
+        </p>
+
+        <h3>Why Choose KD Data Hub?</h3>
+
+        <div class="about-features">
+
+            <div class="about-feature">
+                <h4>Affordable Prices</h4>
+                <p>Enjoy data bundles at competitive prices.</p>
+            </div>
+
+            <div class="about-feature">
+                <h4>Easy Ordering</h4>
+                <p>Purchase your preferred data bundles with ease.</p>
+            </div>
+
+            <div class="about-feature">
+                <h4>Customer Support</h4>
+                <p>We're available to assist with your enquiries.</p>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+<!-- Customer Testimonials Section -->
+<section class="testimonials-section" id="testimonials">
+
+    <h2>What Our Customers Say</h2>
+
+    <p class="testimonials-intro">
+        We value our customers. Here's what people say about KD Data Hub.
+    </p>
+
+    <div class="testimonials-container">
+
+        <div class="testimonial-card">
+            <div class="stars">★★★★★</div>
+            <p>
+                "The ordering process was simple and convenient.
+                I really enjoyed the experience."
+            </p>
+            <h3>Happy Customer</h3>
+            <span>Customer</span>
+        </div>
+
+        <div class="testimonial-card">
+            <div class="stars">★★★★★</div>
+            <p>
+                "The prices are affordable, and the customer
+                support is helpful."
+            </p>
+            <h3>Satisfied Customer</h3>
+            <span>Customer</span>
+        </div>
+
+        <div class="testimonial-card">
+            <div class="stars">★★★★★</div>
+            <p>
+                "I love how easy it is to choose my preferred
+                network and data bundle."
+            </p>
+            <h3>Valued Customer</h3>
+            <span>Customer</span>
+        </div>
+
+    </div>
+
+</section>
+<!-- FAQ Section -->
+<section class="faq-section" id="faq">
+
+    <h2>Frequently Asked Questions</h2>
+
+    <p class="faq-intro">
+        Find answers to common questions about KD Data Hub.
+    </p>
+
+    <div class="faq-container">
+
+        <details class="faq-item">
+            <summary>How do I buy data?</summary>
+            <p>
+                Visit our Buy Data page, select your network and preferred
+                bundle, enter your phone number and follow the order process.
+            </p>
+        </details>
+
+        <details class="faq-item">
+            <summary>Which networks are supported?</summary>
+            <p>
+                We currently provide bundle options for MTN, Telecel and AT.
+            </p>
+        </details>
+
+        <details class="faq-item">
+            <summary>How long does delivery take?</summary>
+            <p>
+                Delivery time may vary. Please contact our support team
+                if your order is delayed.
+            </p>
+        </details>
+
+        <details class="faq-item">
+            <summary>How can I track my order?</summary>
+            <p>
+                Visit the Track Order page and enter your order reference
+                number to check your order status.
+            </p>
+        </details>
+
+        <details class="faq-item">
+            <summary>What should I do if my order is delayed?</summary>
+            <p>
+                Contact our customer support team through WhatsApp or phone
+                for assistance.
+            </p>
+        </details>
+
+    </div>
+
+</section>
+<!-- Contact Us Section -->
+<section class="contact-section" id="contact">
+
+    <h2>Contact Us</h2>
+
+    <p class="contact-intro">
+        Need help with your data purchase?
+        Our customer support team is ready to assist you.
+    </p>
+
+    <div class="contact-container">
+
+        <div class="contact-card">
+            <h3>WhatsApp Support</h3>
+            <p>Chat with us directly on WhatsApp.</p>
+            <a href="https://wa.me/233551755079" target="_blank">
+                Chat on WhatsApp
+            </a>
+        </div>
+
+        <div class="contact-card">
+            <h3>Call Us</h3>
+            <p>Speak with us for enquiries and assistance.</p>
+            <a href="tel:+233551755079">
+                0551755079
+            </a>
+        </div>
+
+        <div class="contact-card">
+            <h3>Email Support</h3>
+            <p>Send us an email for further assistance.</p>
+            <a href="mailto:owusukwakuderrick@gmail.com">
+                Send Email
+            </a>
+        </div>
+
+    </div>
+
+    <div class="support-message">
+        <h3>Customer Support</h3>
+        <p>
+            At KD Data Hub, customer satisfaction is our priority.
+            We are committed to providing affordable data bundles
+            and reliable customer assistance. Contact us whenever
+            you need help with an order, payment enquiry or data purchase.
+        </p>
+    </div>
+
+</section>
+<!-- Floating WhatsApp Button -->
+<a href="https://wa.me/233551755079"
+   class="whatsapp-float"
+   target="_blank"
+   rel="noopener noreferrer"
+   aria-label="Chat with KD Data Hub on WhatsApp">
+
+    <span>☏</span>
+
+</a>
+    <!-- Professional Footer -->
+<footer class="main-footer">
+
+    <div class="footer-container">
+
+        <!-- Company Information -->
+        <div class="footer-column">
+            <h2>KD Data Hub</h2>
+            <p>
+                Your trusted destination for affordable and
+                convenient data bundles in Ghana.
+            </p>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="footer-column">
+            <h3>Quick Links</h3>
+            <a href="index.html">Home</a>
+            <a href="buy-data.html">Buy Data</a>
+            <a href="track-order.html">Track Order</a>
+            <a href="#about">About Us</a>
+            <a href="#contact">Contact Us</a>
+        </div>
+
+        <!-- Networks -->
+        <div class="footer-column">
+            <h3>Our Networks</h3>
+            <p>MTN</p>
+            <p>Telecel</p>
+            <p>AT</p>
+        </div>
+
+        <!-- Contact Information -->
+        <div class="footer-column">
+            <h3>Contact Us</h3>
+            <p>Phone: 0551755079</p>
+            <p>Email: owusukwakuderrick@gmail.com</p>
+
+            <a href="https://wa.me/233551755079" target="_blank">
+                WhatsApp Support
+            </a>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        <p>© 2026 KD Data Hub. All Rights Reserved.</p>
+        <p>Affordable Data. Easy Access. Reliable Support.</p>
+    </div>
+
+</footer>
+
+    <script src="script.js"></script>
+
+</body>
+<script>
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function() {
+        navigator.serviceWorker.register("./service-worker.js")
+        .then(function(registration) {
+            console.log("KD Data Hub Service Worker registered!");
+        })
+        .catch(function(error) {
+            console.log("Service Worker registration failed:", error);
+        });
+    });
+}
+</script>
+</html>

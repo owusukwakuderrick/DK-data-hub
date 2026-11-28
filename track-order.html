@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Track Order - KD Data Hub</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">
+            KD <span>Data Hub</span>
+        </div>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="buy-data.html">Buy Data</a>
+            <a href="track-order.html">Track Order</a>
+        </nav>
+    </header>
+
+    <main class="tracking-container">
+
+        <div class="tracking-card">
+
+            <h1>Track Your Order</h1>
+
+            <p>Enter your order reference number below.</p>
+
+            <form id="tracking-form">
+
+                <input
+                    type="text"
+                    id="tracking-reference"
+                    placeholder="Enter order reference"
+                    required
+                >
+
+                <button type="submit">Track Order</button>
+
+            </form>
+
+            <div id="tracking-result"></div>
+
+        </div>
+
+    </main>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

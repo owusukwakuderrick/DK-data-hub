@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard - KD Data Hub</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="admin-page">
+
+    <header>
+        <div class="logo">
+            KD <span>Data Hub</span>
+        </div>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="buy-data.html">Buy Data</a>
+        </nav>
+    </header>
+
+    <main class="admin-dashboard">
+
+        <h1>Admin Dashboard</h1>
+
+        <p>Welcome to your business management panel.</p>
+
+        <div class="admin-summary">
+
+            <div class="admin-card">
+                <h3>Total Orders</h3>
+                <h2 id="admin-total-orders">0</h2>
+            </div>
+
+            <div class="admin-card">
+                <h3>Pending Payments</h3>
+                <h2 id="admin-pending-orders">0</h2>
+            </div>
+
+            <div class="admin-card">
+                <h3>Completed Orders</h3>
+                <h2 id="admin-completed-orders">0</h2>
+            </div>
+
+            <div class="admin-card">
+                <h3>Total Revenue</h3>
+                <h2>GH₵<span id="admin-revenue">0.00</span></h2>
+            </div>
+            <section class="order-management">
+
+    <h2>Order Management</h2>
+      <div class="order-search"><input type="text" id="order-search" placeholder="Search by name, phone, or reference..."></div>  
+      <div class="order-filters">
+
+    <button class="filter-btn active" data-filter="all">
+        All Orders
+    </button>
+
+    <button class="filter-btn" data-filter="Pending Payment">
+        Pending Payments
+    </button>
+
+    <button class="filter-btn" data-filter="Completed">
+        Completed Orders
+    </button>
+
+</div>        
+    <div id="orders-list">
+
+        <p>Loading orders...</p>
+
+    </div>
+
+</section>
+        </div>
+        <!-- Recent Orders Section -->
+
+<section class="recent-orders">
+
+    <h2>Recent Orders</h2>
+
+    <p class="section-description">
+        Your latest five customer orders.
+    </p>
+
+    <div id="recent-orders-list">
+        <p>Loading recent orders...</p>
+    </div>
+<div class="view-all-orders">
+    <button onclick="document.querySelector('.order-management').scrollIntoView({ behavior: 'smooth' })">
+        View All Orders →
+    </button>
+</div>
+</section>
+    </main>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

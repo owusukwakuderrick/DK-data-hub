@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Buy Data - KD Data Hub</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">
+            KD <span>Data Hub</span>
+        </div>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="buy-data.html">Buy Data</a>
+        </nav>
+    </header>
+
+    <section class="purchase-section">
+
+        <h1>Buy Your Data Bundle</h1>
+
+        <p>Select your network and preferred data package.</p>
+
+        <form id="purchase-form">
+
+            <label>Select Network</label>
+
+            <select id="network" required>
+                <option value="">Choose Network</option>
+                <option value="MTN">MTN</option>
+                <option value="Telecel">Telecel</option>
+                <option value="AT">AT</option>
+            </select>
+
+            <label>Select Data Bundle</label>
+
+            <select id="bundle" required>
+    <option value="">Choose Data Bundle</option>
+    <option value="1GB">1GB</option>
+    <option value="2GB">2GB</option>
+    <option value="5GB">5GB</option>
+    <option value="10GB">10GB</option>
+</select>
+            <label>Bundle Price</label>
+            <div id="bundle-price">Price: GH₵0.00</div>
+            <label>Recipient Phone Number</label>
+            <input
+                type="tel"
+                id="phone"
+                placeholder="Enter phone number"
+                required
+            >
+            <label>Select Payment Method</label>
+
+<select id="payment-method" required>
+    <option value="">Choose Payment Method</option>
+    <option value="MTN MoMo">MTN Mobile money</option>
+    <option value="Telecel Cash">Telecel Cash</option>
+    <option value="AT Money">AT Money</option>
+</select>
+<div id="payment-info"></div>
+<!-- Order Summary -->
+
+<div class="order-summary">
+
+    <h2>Order Summary</h2>
+
+    <div class="summary-item">
+        <span>Network:</span>
+        <strong id="summary-network">Not selected</strong>
+    </div>
+
+    <div class="summary-item">
+        <span>Data Bundle:</span>
+        <strong id="summary-bundle">Not selected</strong>
+    </div>
+    <label for="customer-name">Full Name</label>
+<input
+    type="text"
+    id="customer-name"
+    placeholder="Enter your full name"
+    required
+>
+    <div class="summary-item">
+        <span>Phone Number:</span>
+        <strong id="summary-phone">Not entered</strong>
+    </div>
+
+    <div class="summary-item">
+        <span>Payment Method:</span>
+        <strong id="summary-payment">Not selected</strong>
+    </div>
+
+    <div class="summary-total">
+        <span>Total:</span>
+        <strong id="summary-total">GH₵0.00</strong>
+    </div>
+
+</div>
+
+            <input
+                type="tel"
+                id="phone"
+                placeholder="Enter phone number"
+                required
+            >
+
+            <button type="submit" id="place-order-btn">Place Order</button>
+
+        </form>
+
+    </section>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

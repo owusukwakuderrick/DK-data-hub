@@ -21,10 +21,17 @@
             <a href="buy-data.html">Buy Data</a>
         </nav>
     </header>
-
-    <main class="admin-dashboard">
-
+    <div id="login-box" style="max-width: 400px; margin: 40px auto; padding: 20px;">
+  <h2>Admin Login</h2>
+  <input type="email" id="admin-email" placeholder="Admin Email" required style="display: block; width: 100%; margin-bottom: 10px; padding: 8px;" />
+  <input type="password" id="admin-password" placeholder="Password" required style="display: block; width: 100%; margin-bottom: 10px; padding: 8px;" />
+  <button id="login-btn" style="padding: 10px 20px; cursor: pointer;">Sign In</button>
+  <p id="login-error" style="color: red; margin-top: 10px;"></p>
+</div>
+    <main class="admin-dashboard" id="admin-dashboard" style="display: none;">
+        
         <h1>Admin Dashboard</h1>
+        <button id="logout-btn" style="margin-bottom: 15px; padding: 6px 14px; cursor: pointer;">Log Out</button>
 
         <p>Welcome to your business management panel.</p>
 
@@ -98,6 +105,49 @@
     </main>
 
     <script src="script.js"></script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
+  const firebaseConfig = {
+    apiKey: "AIzaSyD_6_6zfGwu3i0lJslprCJl1r4od10gjb9k",
+    authDomain: "dk-data-hub-ad19d.firebaseapp.com",
+    projectId: "dk-data-hub-ad19d",
+    storageBucket: "dk-data-hub-ad19d.firebasestorage.app",
+    messagingSenderId: "543980118779",
+    appId: "1:543980118779:web:87040d1931462f2e70065e",
+    measurementId: "G-FZR4FMKQFJ"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  const loginBox = document.getElementById("login-box");
+  const dashboard = document.getElementById("admin-dashboard");
+  const errorText = document.getElementById("login-error");
+
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      loginBox.style.display = "none";
+      dashboard.style.display = "block";
+    } else {
+      loginBox.style.display = "block";
+      dashboard.style.display = "none";
+    }
+  });
+
+  document.getElementById("login-btn").addEventListener("click", async () => {
+    const email = document.getElementById("admin-email").value;
+    const password = document.getElementById("admin-password").value;
+    errorText.textContent = "";
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+    } catch (error) {
+      errorText.textContent = "Invalid email or password.";
+    }
+  });
+
+  document.getElementById("logout-btn").addEventListener("click", () => signOut(auth));
+</script>
 </body>
 </html>

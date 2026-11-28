@@ -109,6 +109,16 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        import {
+            getFirestore,
+            collection,
+            doc,
+            setDoc,
+            getDocs,
+            updateDoc,
+            query,
+            where
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyD_6_6zfGwu3i0lJslprCJ1r4od1Ogjb9k",
@@ -122,6 +132,21 @@
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Expose helpers for customer order creation, confirmation, and tracking
+        window.saveOrderToFirestore = async function(order) {
+            await setDoc(doc(db, "orders", order.reference), order);
+        };
+
+        window.findOrderInFirestore = async function(reference) {
+            const q = query(collection(db, "orders"), where("reference", "==", reference));
+            const snapshot = await getDocs(q);
+            if (!snapshot.empty) {
+                return snapshot.docs[0].data();
+            }
+            return null;
+        };
 
         const loginBox = document.getElementById("login-box");
         const dashboard = document.getElementById("admin-dashboard");
@@ -129,14 +154,186 @@
         const passwordInput = document.getElementById("admin-password");
         const loginBtn = document.getElementById("login-btn");
         const errorText = document.getElementById("login-error");
+        const searchInput = document.getElementById("order-search");
+        const filterButtons = document.querySelectorAll(".filter-btn");
+
+        let allOrders = [];
+        let activeFilter = "all";
+
+        function updateStats(orders) {
+            let pending = 0;
+            let completed = 0;
+            let revenue = 0;
+
+            orders.forEach((order) => {
+                if (order.status === "Pending Payment") {
+                    pending++;
+                }
+                if (order.status === "Completed") {
+                    completed++;
+                    revenue += Number(order.amount) || 0;
+                }
+            });
+
+            document.getElementById("admin-total-orders").textContent = orders.length;
+            document.getElementById("admin-pending-orders").textContent = pending;
+            document.getElementById("admin-completed-orders").textContent = completed;
+            document.getElementById("admin-revenue").textContent = revenue.toFixed(2);
+        }
+
+        function renderOrdersList(orders) {
+            const ordersList = document.getElementById("orders-list");
+            if (!ordersList) return;
+
+            const term = (searchInput?.value || "").toLowerCase().trim();
+
+            const filtered = orders.filter((order) => {
+                const matchesSearch =
+                    (order.name || "").toLowerCase().includes(term) ||
+                    (order.phone || "").toLowerCase().includes(term) ||
+                    (order.reference || "").toLowerCase().includes(term);
+
+                const matchesFilter =
+                    activeFilter === "all" || order.status === activeFilter;
+
+                return matchesSearch && matchesFilter;
+            });
+
+            if (filtered.length === 0) {
+                ordersList.innerHTML = orders.length === 0
+                    ? "<p>No orders found yet.</p>"
+                    : "<p>No matching orders found.</p>";
+                return;
+            }
+
+            ordersList.innerHTML = "";
+
+            filtered.forEach((order) => {
+                const card = document.createElement("div");
+                card.className = "order-card";
+                const isCompleted = order.status === "Completed";
+
+                card.innerHTML = `
+                    <h3>Order Reference: ${order.reference}</h3>
+                    <p>Customer: ${order.name || "Not provided"}</p>
+                    <p>Phone: ${order.phone}</p>
+                    <p>Network: ${order.network}</p>
+                    <p>Bundle: ${order.bundle}</p>
+                    <p>Payment: ${order.payment}</p>
+                    <p>Amount: GH₵${Number(order.amount || 0).toFixed(2)}</p>
+                    <p>Status:
+                        <span class="status-badge ${isCompleted ? "completed" : "pending"}">
+                            ${order.status}
+                        </span>
+                    </p>
+                    ${!isCompleted
+                        ? `<button type="button" class="complete-order-btn" data-ref="${order.reference}">Mark as Completed</button>`
+                        : `<button type="button" disabled class="completed-button">Order Completed ✓</button>`
+                    }
+                    <p>Date: ${order.date || ""}</p>
+                `;
+
+                ordersList.appendChild(card);
+            });
+
+            ordersList.querySelectorAll(".complete-order-btn").forEach((btn) => {
+                btn.addEventListener("click", async () => {
+                    const ref = btn.dataset.ref;
+                    btn.disabled = true;
+                    btn.textContent = "Updating...";
+                    try {
+                        await updateDoc(doc(db, "orders", ref), { status: "Completed" });
+                        await loadOrdersFromFirestore();
+                    } catch (err) {
+                        console.error("Failed to mark order completed:", err);
+                        alert("Could not update order status.");
+                        btn.disabled = false;
+                        btn.textContent = "Mark as Completed";
+                    }
+                });
+            });
+        }
+
+        function renderRecentOrders(orders) {
+            const recentList = document.getElementById("recent-orders-list");
+            if (!recentList) return;
+
+            const recent = orders.slice(-5).reverse();
+
+            if (recent.length === 0) {
+                recentList.innerHTML = "<p>No recent orders yet.</p>";
+                return;
+            }
+
+            recentList.innerHTML = "";
+
+            recent.forEach((order) => {
+                const card = document.createElement("div");
+                card.className = "recent-order-card";
+                const isCompleted = order.status === "Completed";
+
+                card.innerHTML = `
+                    <h3>${order.name || "Customer"}</h3>
+                    <p>Phone: ${order.phone}</p>
+                    <p>Network: ${order.network}</p>
+                    <p>Bundle: ${order.bundle}</p>
+                    <p>Amount: GH₵${Number(order.amount || 0).toFixed(2)}</p>
+                    <p>Status:
+                        <span class="status-badge ${isCompleted ? "completed" : "pending"}">
+                            ${order.status}
+                        </span>
+                    </p>
+                    <p>Date: ${order.date || ""}</p>
+                `;
+
+                recentList.appendChild(card);
+            });
+        }
+
+        async function loadOrdersFromFirestore() {
+            const ordersList = document.getElementById("orders-list");
+            if (ordersList) {
+                ordersList.innerHTML = "<p>Loading orders...</p>";
+            }
+
+            try {
+                const snapshot = await getDocs(collection(db, "orders"));
+                allOrders = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+                allOrders.sort((a, b) => String(a.reference || "").localeCompare(String(b.reference || "")));
+
+                updateStats(allOrders);
+                renderOrdersList(allOrders);
+                renderRecentOrders(allOrders);
+            } catch (err) {
+                console.error("Error loading orders:", err);
+                if (ordersList) {
+                    ordersList.innerHTML = "<p style='color: red;'>Failed to load orders from Firestore.</p>";
+                }
+            }
+        }
+
+        if (searchInput) {
+            searchInput.addEventListener("input", () => renderOrdersList(allOrders));
+        }
+
+        filterButtons.forEach((btn) => {
+            btn.addEventListener("click", () => {
+                activeFilter = btn.dataset.filter;
+                filterButtons.forEach((b) => b.classList.remove("active"));
+                btn.classList.add("active");
+                renderOrdersList(allOrders);
+            });
+        });
 
         onAuthStateChanged(auth, (user) => {
             if (user) {
                 loginBox.style.display = "none";
                 dashboard.style.display = "block";
+                loadOrdersFromFirestore();
             } else {
                 loginBox.style.display = "block";
                 dashboard.style.display = "none";
+                allOrders = [];
             }
         });
 
@@ -167,7 +364,11 @@
             }
         });
 
-        document.getElementById("logout-btn").addEventListener("click", () => signOut(auth));
+        document.getElementById("logout-btn").addEventListener("click", async () => {
+            await signOut(auth);
+            emailInput.value = "";
+            passwordInput.value = "";
+        });
     </script>
 </body>
 </html>

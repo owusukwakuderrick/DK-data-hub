@@ -201,59 +201,13 @@ summaryInputs.forEach(function(id) {
 });
 
 updateOrderSummary();
-// Admin Dashboard Statistics
 
-function updateAdminDashboard() {
-
-    const totalOrders = document.getElementById("admin-total-orders");
-    const pendingOrders = document.getElementById("admin-pending-orders");
-    const completedOrders = document.getElementById("admin-completed-orders");
-    const totalRevenue = document.getElementById("admin-revenue");
-
-    // Check whether we are on the admin page
-    if (!totalOrders) {
-        return;
-    }
-
-    // Get customer orders
-    const orders = JSON.parse(localStorage.getItem("orders")) || [];
-
-    let pending = 0;
-    let completed = 0;
-    let revenue = 0;
-
-    orders.forEach(function(order) {
-
-        if (order.status === "Pending Payment") {
-            pending++;
-        }
-
-        if (order.status === "Completed") {
-            completed++;
-            revenue += Number(order.amount);
-        }
-
-    });
-
-    // Display statistics
-    totalOrders.textContent = orders.length;
-
-    pendingOrders.textContent = pending;
-
-    completedOrders.textContent = completed;
-
-    totalRevenue.textContent = revenue.toFixed(2);
-
-}
-
-// Run dashboard function
-updateAdminDashboard();
 // Save customer orders
 const purchaseForm = document.getElementById("purchase-form");
 
 if (purchaseForm) {
 
-    purchaseForm.addEventListener("submit", function(event) {
+    purchaseForm.addEventListener("submit", async function(event) {
 
         event.preventDefault();
 
@@ -264,38 +218,38 @@ if (purchaseForm) {
         const customerName = document.getElementById("customer-name").value.trim();
 
         const prices = {
-    "mtn": {
-        "1GB": 2.50,
-        "2GB": 5.00,
-        "5GB": 12.50,
-        "10GB": 25.00
-    },
+            "mtn": {
+                "1GB": 2.50,
+                "2GB": 5.00,
+                "5GB": 12.50,
+                "10GB": 25.00
+            },
 
-    "telecel": {
-        "1GB": 3.50,
-        "2GB": 7.00,
-        "5GB": 17.50,
-        "10GB": 35.00
-    },
+            "telecel": {
+                "1GB": 3.50,
+                "2GB": 7.00,
+                "5GB": 17.50,
+                "10GB": 35.00
+            },
 
-    "at": {
-        "1GB": 3.00,
-        "2GB": 6.00,
-        "5GB": 15.00,
-        "10GB": 30.00
-    },
+            "at": {
+                "1GB": 3.00,
+                "2GB": 6.00,
+                "5GB": 15.00,
+                "10GB": 30.00
+            },
 
-    "airteltigo": {
-        "1GB": 3.00,
-        "2GB": 6.00,
-        "5GB": 15.00,
-        "10GB": 30.00
-    }
-};
+            "airteltigo": {
+                "1GB": 3.00,
+                "2GB": 6.00,
+                "5GB": 15.00,
+                "10GB": 30.00
+            }
+        };
 
-const networkKey = network.trim().toLowerCase();
+        const networkKey = network.trim().toLowerCase();
 
-const amount = prices[networkKey] && prices[networkKey][bundle];
+        const amount = prices[networkKey] && prices[networkKey][bundle];
 
         const phoneNumber = phone.replace(/[\s-]/g, "");
         const phonePattern = /^(0\d{9}|233\d{9})$/;
@@ -304,16 +258,16 @@ const amount = prices[networkKey] && prices[networkKey][bundle];
             alert("Please fill in all required fields.");
             return;
         }
-            
 
         if (!phonePattern.test(phoneNumber)) {
             alert("Please enter a valid Ghana phone number.");
             return;
         }
+
         if (amount === undefined) {
-    alert("Invalid network or data bundle selected.");
-    return;
-}
+            alert("Invalid network or data bundle selected.");
+            return;
+        }
 
         const order = {
             reference: "KDD" + Date.now(),
@@ -328,224 +282,24 @@ const amount = prices[networkKey] && prices[networkKey][bundle];
         };
 
         const orders = JSON.parse(localStorage.getItem("orders")) || [];
-
         orders.push(order);
         localStorage.setItem("orders", JSON.stringify(orders));
 
-// Redirect customer to confirmation page
-window.location.href = "confirmation.html?reference=" + order.reference;
+        if (typeof window.saveOrderToFirestore === "function") {
+            try {
+                await window.saveOrderToFirestore(order);
+            } catch (error) {
+                console.error("Error saving order to Firestore:", error);
+            }
+        }
 
-    });
-
-}
-// Selected order filter
-let activeOrderFilter = "all";
-
-// Display all customer orders
-function displayOrders() {
-
-    const ordersList = document.getElementById("orders-list");
-
-    if (!ordersList) return;
-
-    const orders = JSON.parse(localStorage.getItem("orders")) || [];
-
-    const searchTerm = document.getElementById("order-search")?.value.toLowerCase().trim() || "";
-
-    const filteredOrders = orders.filter(function(order) {
-
-        const matchesSearch =
-            (order.name || "").toLowerCase().includes(searchTerm) ||
-            (order.phone || "").toLowerCase().includes(searchTerm) ||
-            (order.reference || "").toLowerCase().includes(searchTerm);
-
-        const matchesFilter =
-            activeOrderFilter === "all" ||
-            order.status === activeOrderFilter;
-
-        return matchesSearch && matchesFilter;
-
-    });
-
-    if (filteredOrders.length === 0) {
-
-        ordersList.innerHTML = orders.length === 0
-            ? "<p>No orders found yet.</p>"
-            : "<p>No matching orders found.</p>";
-
-        return;
-    }
-
-    ordersList.innerHTML = "";
-
-    filteredOrders.forEach(function(order) {
-
-        const orderCard = document.createElement("div");
-
-        orderCard.className = "order-card";
-
-        orderCard.innerHTML = `
-            <h3>Order Reference: ${order.reference}</h3>
-            <p>Customer: ${order.name || "Not provided"}</p>
-            <p>Phone: ${order.phone}</p>
-            <p>Network: ${order.network}</p>
-            <p>Bundle: ${order.bundle}</p>
-            <p>Payment: ${order.payment}</p>
-            <p>Amount: GH₵${Number(order.amount).toFixed(2)}</p>
-
-            <p>Status:
-                <span class="status-badge ${order.status === "Completed" ? "completed" : "pending"}">
-                    ${order.status}
-                </span>
-            </p>
-
-            ${order.status !== "Completed" ? `
-                <button onclick="completeOrder('${order.reference}')">
-                    Mark as Completed
-                </button>
-            ` : `
-                <button disabled class="completed-button">
-                    Order Completed ✓
-                </button>
-            `}
-
-            <p>Date: ${order.date}</p>
-        `;
-
-        ordersList.appendChild(orderCard);
+        window.location.href = "confirmation.html?reference=" + order.reference;
 
     });
 
 }
 
-
-// Display the five most recent customer orders
-function displayRecentOrders() {
-
-    const recentOrdersList = document.getElementById("recent-orders-list");
-
-    if (!recentOrdersList) return;
-
-    const orders = JSON.parse(localStorage.getItem("orders")) || [];
-
-    const recentOrders = orders.slice(-5).reverse();
-
-    if (recentOrders.length === 0) {
-        recentOrdersList.innerHTML = "<p>No recent orders yet.</p>";
-        return;
-    }
-
-    recentOrdersList.innerHTML = "";
-
-    recentOrders.forEach(function(order) {
-
-        const orderCard = document.createElement("div");
-
-        orderCard.className = "recent-order-card";
-
-        orderCard.innerHTML = `
-            <h3>${order.name || "Customer"}</h3>
-            <p>Phone: ${order.phone}</p>
-            <p>Network: ${order.network}</p>
-            <p>Bundle: ${order.bundle}</p>
-            <p>Amount: GH₵${Number(order.amount).toFixed(2)}</p>
-
-            <p>Status:
-                <span class="status-badge ${order.status === "Completed" ? "completed" : "pending"}">
-                    ${order.status}
-                </span>
-            </p>
-
-            <p>Date: ${order.date}</p>
-        `;
-
-        recentOrdersList.appendChild(orderCard);
-
-    });
-
-}
-document.addEventListener("DOMContentLoaded", function() {
-
-    const orderSearch = document.getElementById("order-search");
-
-    if (orderSearch) {
-        orderSearch.addEventListener("input", displayOrders);
-    }
-
-    const filterButtons = document.querySelectorAll(".filter-btn");
-
-    filterButtons.forEach(function(button) {
-
-        button.addEventListener("click", function() {
-
-            activeOrderFilter = button.dataset.filter;
-
-            filterButtons.forEach(function(btn) {
-                btn.classList.remove("active");
-            });
-
-            button.classList.add("active");
-
-            displayOrders();
-            
-
-        });
-
-    });
-
-    displayOrders();
-    displayRecentOrders();
-
-});
-// Mark an order as completed
-function completeOrder(reference) {
-
-    const orders = JSON.parse(localStorage.getItem("orders")) || [];
-
-    const order = orders.find(function(item) {
-        return item.reference === reference;
-    });
-
-    if (!order) {
-        alert("Order not found!");
-        return;
-    }
-
-    order.status = "Completed";
-
-    localStorage.setItem("orders", JSON.stringify(orders));
-
-    displayOrders();
-    displayRecentOrders();
-    updateAdminDashboard();
-
-    alert("Order marked as completed successfully!");
-}
-// Display customer order confirmation
-
-function displayOrderConfirmation() {
-
-    const confirmationDetails = document.getElementById("confirmation-details");
-
-    if (!confirmationDetails) {
-        return;
-    }
-
-    const urlParams = new URLSearchParams(window.location.search);
-
-    const reference = urlParams.get("reference");
-
-    const orders = JSON.parse(localStorage.getItem("orders")) || [];
-
-    const order = orders.find(function(item) {
-        return item.reference === reference;
-    });
-
-    if (!order) {
-        confirmationDetails.textContent = "Order not found. Please check your reference number.";
-        return;
-    }
-
+function renderConfirmationOrder(confirmationDetails, order) {
     const details = [
         ["Order Reference: ", order.reference],
         ["Customer Name: ", order.name],
@@ -561,38 +315,72 @@ function displayOrderConfirmation() {
     confirmationDetails.innerHTML = "";
 
     details.forEach(function(detail) {
-
         const paragraph = document.createElement("p");
-
         paragraph.textContent = detail[0] + detail[1];
-
         confirmationDetails.appendChild(paragraph);
-
     });
+}
+
+// Display customer order confirmation
+async function displayOrderConfirmation() {
+
+    const confirmationDetails = document.getElementById("confirmation-details");
+
+    if (!confirmationDetails) {
+        return;
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const reference = urlParams.get("reference");
+
+    const orders = JSON.parse(localStorage.getItem("orders")) || [];
+    let order = orders.find(function(item) {
+        return item.reference === reference;
+    });
+
+    if (!order && reference && typeof window.findOrderInFirestore === "function") {
+        try {
+            order = await window.findOrderInFirestore(reference);
+        } catch (error) {
+            console.error("Error loading confirmation from Firestore:", error);
+        }
+    }
+
+    if (!order) {
+        confirmationDetails.textContent = "Order not found. Please check your reference number.";
+        return;
+    }
+
+    renderConfirmationOrder(confirmationDetails, order);
 
 }
 
-// Run confirmation page function
 displayOrderConfirmation();
-// Customer Order Tracking
 
+// Customer Order Tracking
 const trackingForm = document.getElementById("tracking-form");
 
 if (trackingForm) {
 
-    trackingForm.addEventListener("submit", function(event) {
+    trackingForm.addEventListener("submit", async function(event) {
 
         event.preventDefault();
 
         const reference = document.getElementById("tracking-reference").value.trim();
-
         const trackingResult = document.getElementById("tracking-result");
 
         const orders = JSON.parse(localStorage.getItem("orders")) || [];
-
-        const order = orders.find(function(item) {
+        let order = orders.find(function(item) {
             return item.reference.toLowerCase() === reference.toLowerCase();
         });
+
+        if (!order && reference && typeof window.findOrderInFirestore === "function") {
+            try {
+                order = await window.findOrderInFirestore(reference);
+            } catch (error) {
+                console.error("Error tracking order in Firestore:", error);
+            }
+        }
 
         if (!order) {
             trackingResult.innerHTML = `
@@ -604,23 +392,23 @@ if (trackingForm) {
         }
 
         const statusClass = order.status === "Completed"
-    ? "completed-status"
-    : "pending-status";
+            ? "completed-status"
+            : "pending-status";
 
-trackingResult.innerHTML = `
-    <h3>Order Found!</h3>
+        trackingResult.innerHTML = `
+            <h3>Order Found!</h3>
 
-    <p><strong>Reference:</strong> ${order.reference}</p>
-    <p><strong>Customer:</strong> ${order.name}</p>
-    <p><strong>Network:</strong> ${order.network}</p>
-    <p><strong>Bundle:</strong> ${order.bundle}</p>
-    <p><strong>Amount:</strong> GH₵${Number(order.amount).toFixed(2)}</p>
+            <p><strong>Reference:</strong> ${order.reference}</p>
+            <p><strong>Customer:</strong> ${order.name}</p>
+            <p><strong>Network:</strong> ${order.network}</p>
+            <p><strong>Bundle:</strong> ${order.bundle}</p>
+            <p><strong>Amount:</strong> GH₵${Number(order.amount).toFixed(2)}</p>
 
-    <p>
-        <strong>Status:</strong>
-        <span class="${statusClass}">${order.status}</span>
-    </p>
-`;
+            <p>
+                <strong>Status:</strong>
+                <span class="${statusClass}">${order.status}</span>
+            </p>
+        `;
 
     });
 

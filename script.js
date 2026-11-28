@@ -281,19 +281,25 @@ if (purchaseForm) {
             date: new Date().toLocaleString()
         };
 
-        const orders = JSON.parse(localStorage.getItem("orders")) || [];
-        orders.push(order);
-        localStorage.setItem("orders", JSON.stringify(orders));
+        if (typeof window.saveOrderToFirestore !== "function") {
+    alert("Order system is not ready. Please refresh the page and try again.");
+    return;
+}
 
-        if (typeof window.saveOrderToFirestore === "function") {
-            try {
-                await window.saveOrderToFirestore(order);
-            } catch (error) {
-                console.error("Error saving order to Firestore:", error);
-            }
-        }
+try {
+    await window.saveOrderToFirestore(order);
 
-        window.location.href = "confirmation.html?reference=" + order.reference;
+    const orders = JSON.parse(localStorage.getItem("orders")) || [];
+    orders.push(order);
+    localStorage.setItem("orders", JSON.stringify(orders));
+
+    window.location.href = "confirmation.html?reference=" + order.reference;
+
+} catch (error) {
+    console.error("Error saving order to Firebase:", error);
+
+    alert("We could not save your order. Please check your internet connection and try again.");
+}
 
     });
 

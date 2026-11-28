@@ -21,17 +21,19 @@
             <a href="buy-data.html">Buy Data</a>
         </nav>
     </header>
+
     <div id="login-box" style="max-width: 400px; margin: 40px auto; padding: 20px;">
-  <h2>Admin Login</h2>
-  <input type="email" id="admin-email" placeholder="Admin Email" required style="display: block; width: 100%; margin-bottom: 10px; padding: 8px;" />
-  <input type="password" id="admin-password" placeholder="Password" required style="display: block; width: 100%; margin-bottom: 10px; padding: 8px;" />
-  <button id="login-btn" style="padding: 10px 20px; cursor: pointer;">Sign In</button>
-  <p id="login-error" style="color: red; margin-top: 10px;"></p>
-</div>
+        <h2>Admin Login</h2>
+        <input type="email" id="admin-email" placeholder="Admin Email" required style="display: block; width: 100%; margin-bottom: 10px; padding: 8px;" />
+        <input type="password" id="admin-password" placeholder="Password" required style="display: block; width: 100%; margin-bottom: 10px; padding: 8px;" />
+        <button type="button" id="login-btn" style="padding: 10px 20px; cursor: pointer;">Sign In</button>
+        <p id="login-error" style="color: red; margin-top: 10px;"></p>
+    </div>
+
     <main class="admin-dashboard" id="admin-dashboard" style="display: none;">
-        
+
         <h1>Admin Dashboard</h1>
-        <button id="logout-btn" style="margin-bottom: 15px; padding: 6px 14px; cursor: pointer;">Log Out</button>
+        <button type="button" id="logout-btn" style="margin-bottom: 15px; padding: 6px 14px; cursor: pointer;">Log Out</button>
 
         <p>Welcome to your business management panel.</p>
 
@@ -56,98 +58,116 @@
                 <h3>Total Revenue</h3>
                 <h2>GH₵<span id="admin-revenue">0.00</span></h2>
             </div>
+
             <section class="order-management">
 
-    <h2>Order Management</h2>
-      <div class="order-search"><input type="text" id="order-search" placeholder="Search by name, phone, or reference..."></div>  
-      <div class="order-filters">
+                <h2>Order Management</h2>
+                <div class="order-search">
+                    <input type="text" id="order-search" placeholder="Search by name, phone, or reference...">
+                </div>
+                <div class="order-filters">
+                    <button type="button" class="filter-btn active" data-filter="all">
+                        All Orders
+                    </button>
+                    <button type="button" class="filter-btn" data-filter="Pending Payment">
+                        Pending Payments
+                    </button>
+                    <button type="button" class="filter-btn" data-filter="Completed">
+                        Completed Orders
+                    </button>
+                </div>
+                <div id="orders-list">
+                    <p>Loading orders...</p>
+                </div>
 
-    <button class="filter-btn active" data-filter="all">
-        All Orders
-    </button>
-
-    <button class="filter-btn" data-filter="Pending Payment">
-        Pending Payments
-    </button>
-
-    <button class="filter-btn" data-filter="Completed">
-        Completed Orders
-    </button>
-
-</div>        
-    <div id="orders-list">
-
-        <p>Loading orders...</p>
-
-    </div>
-
-</section>
+            </section>
         </div>
+
         <!-- Recent Orders Section -->
+        <section class="recent-orders">
 
-<section class="recent-orders">
+            <h2>Recent Orders</h2>
 
-    <h2>Recent Orders</h2>
+            <p class="section-description">
+                Your latest five customer orders.
+            </p>
 
-    <p class="section-description">
-        Your latest five customer orders.
-    </p>
+            <div id="recent-orders-list">
+                <p>Loading recent orders...</p>
+            </div>
 
-    <div id="recent-orders-list">
-        <p>Loading recent orders...</p>
-    </div>
-<div class="view-all-orders">
-    <button onclick="document.querySelector('.order-management').scrollIntoView({ behavior: 'smooth' })">
-        View All Orders →
-    </button>
-</div>
-</section>
+            <div class="view-all-orders">
+                <button type="button" onclick="document.querySelector('.order-management').scrollIntoView({ behavior: 'smooth' })">
+                    View All Orders →
+                </button>
+            </div>
+
+        </section>
     </main>
 
     <script src="script.js"></script>
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-  import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyD_6_6zfGwu3i0lJslprCJl1r4od10gjb9k",
-    authDomain: "dk-data-hub-ad19d.firebaseapp.com",
-    projectId: "dk-data-hub-ad19d",
-    storageBucket: "dk-data-hub-ad19d.firebasestorage.app",
-    messagingSenderId: "543980118779",
-    appId: "1:543980118779:web:87040d1931462f2e70065e",
-    measurementId: "G-FZR4FMKQFJ"
-  };
+        const firebaseConfig = {
+            apiKey: "AIzaSyD_6_6zfGwu3i0lJslprCJl1r4od10gjb9k",
+            authDomain: "dk-data-hub-ad19d.firebaseapp.com",
+            projectId: "dk-data-hub-ad19d",
+            storageBucket: "dk-data-hub-ad19d.firebasestorage.app",
+            messagingSenderId: "543980118779",
+            appId: "1:543980118779:web:87040d1931462f2e70065e",
+            measurementId: "G-FZR4FMKQFJ"
+        };
 
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
 
-  const loginBox = document.getElementById("login-box");
-  const dashboard = document.getElementById("admin-dashboard");
-  const errorText = document.getElementById("login-error");
+        const loginBox = document.getElementById("login-box");
+        const dashboard = document.getElementById("admin-dashboard");
+        const emailInput = document.getElementById("admin-email");
+        const passwordInput = document.getElementById("admin-password");
+        const loginBtn = document.getElementById("login-btn");
+        const errorText = document.getElementById("login-error");
 
-  onAuthStateChanged(auth, (user) => {
-    if (user) {
-      loginBox.style.display = "none";
-      dashboard.style.display = "block";
-    } else {
-      loginBox.style.display = "block";
-      dashboard.style.display = "none";
-    }
-  });
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                loginBox.style.display = "none";
+                dashboard.style.display = "block";
+            } else {
+                loginBox.style.display = "block";
+                dashboard.style.display = "none";
+            }
+        });
 
-  document.getElementById("login-btn").addEventListener("click", async () => {
-    const email = document.getElementById("admin-email").value;
-    const password = document.getElementById("admin-password").value;
-    errorText.textContent = "";
-    try {
-      await signInWithEmailAndPassword(auth, email, password);
-    } catch (error) {
-      errorText.textContent = "Invalid email or password.";
-    }
-  });
+        async function handleSignIn() {
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
+            errorText.textContent = "";
 
-  document.getElementById("logout-btn").addEventListener("click", () => signOut(auth));
-</script>
+            if (!email || !password) {
+                errorText.textContent = "Please enter both email and password.";
+                return;
+            }
+
+            loginBtn.disabled = true;
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+            } catch (error) {
+                errorText.textContent = error.code || "Sign-in failed.";
+            } finally {
+                loginBtn.disabled = false;
+            }
+        }
+
+        loginBtn.addEventListener("click", handleSignIn);
+        passwordInput.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") {
+                handleSignIn();
+            }
+        });
+
+        document.getElementById("logout-btn").addEventListener("click", () => signOut(auth));
+    </script>
 </body>
 </html>

@@ -126,6 +126,7 @@
             query,
             where,
             onSnapshot,
+            writeBatch,
         } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
         const firebaseConfig = {
@@ -280,11 +281,32 @@
         btn.textContent = "Updating...";
 
         try {
-            await updateDoc(doc(db, "orders", ref), {
-                status: newStatus
-            });
+    const currentOrder = orders.find(
+        (order) => order.reference === ref
+    );
 
-            await loadOrdersFromFirestore();
+    if (!currentOrder) {
+        throw new Error("Order not found.");
+    }
+
+    const batch = writeBatch(db);
+
+    batch.update(doc(db, "orders", ref), {
+        status: newStatus
+    });
+
+    batch.set(doc(db, "publicOrders", ref), {
+        reference: currentOrder.reference,
+        network: currentOrder.network,
+        bundle: currentOrder.bundle,
+        amount: currentOrder.amount,
+        date: currentOrder.date,
+        status: newStatus
+    }, { merge: true });
+
+    await batch.commit();
+
+    await loadOrdersFromFirestore();
 
         } catch (err) {
             console.error("Failed to update order:", err);

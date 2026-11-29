@@ -270,7 +270,7 @@ if (purchaseForm) {
         }
 
         const order = {
-            reference: "KDD" + Date.now(),
+            reference: "KDD-" + crypto.randomUUID(),
             name: customerName,
             network: network,
             bundle: bundle,
@@ -367,57 +367,56 @@ displayOrderConfirmation();
 const trackingForm = document.getElementById("tracking-form");
 
 if (trackingForm) {
-
     trackingForm.addEventListener("submit", async function(event) {
-
         event.preventDefault();
 
         const reference = document.getElementById("tracking-reference").value.trim();
         const trackingResult = document.getElementById("tracking-result");
 
-        const orders = JSON.parse(localStorage.getItem("orders")) || [];
-        let order = orders.find(function(item) {
-            return item.reference.toLowerCase() === reference.toLowerCase();
-        });
+        trackingResult.textContent = "Searching for your order...";
 
-        if (!order && reference && typeof window.findOrderInFirestore === "function") {
+        let order = null;
+
+        if (reference && typeof window.findOrderInFirestore === "function") {
             try {
                 order = await window.findOrderInFirestore(reference);
             } catch (error) {
-                console.error("Error tracking order in Firestore:", error);
+                console.error("Error tracking order:", error);
             }
         }
 
+        trackingResult.replaceChildren();
+
         if (!order) {
-            trackingResult.innerHTML = `
-                <p style="color: red; margin-top: 20px;">
-                    Order not found. Please check your reference number.
-                </p>
-            `;
+            trackingResult.textContent =
+                "Order not found. Please check your reference number.";
             return;
         }
 
-        const statusClass = order.status === "Completed"
-            ? "completed-status"
-            : "pending-status";
+        const heading = document.createElement("h3");
+        heading.textContent = "Order Found!";
 
-        trackingResult.innerHTML = `
-            <h3>Order Found!</h3>
+        const details = [
+            ["Reference", order.reference],
+            ["Network", order.network],
+            ["Bundle", order.bundle],
+            ["Amount", "GH₵" + Number(order.amount).toFixed(2)],
+            ["Status", order.status]
+        ];
 
-            <p><strong>Reference:</strong> ${order.reference}</p>
-            <p><strong>Customer:</strong> ${order.name}</p>
-            <p><strong>Network:</strong> ${order.network}</p>
-            <p><strong>Bundle:</strong> ${order.bundle}</p>
-            <p><strong>Amount:</strong> GH₵${Number(order.amount).toFixed(2)}</p>
+        trackingResult.appendChild(heading);
 
-            <p>
-                <strong>Status:</strong>
-                <span class="${statusClass}">${order.status}</span>
-            </p>
-        `;
+        details.forEach(function(item) {
+            const paragraph = document.createElement("p");
+            const label = document.createElement("strong");
 
+            label.textContent = item[0] + ": ";
+            paragraph.appendChild(label);
+            paragraph.appendChild(document.createTextNode(item[1] || ""));
+
+            trackingResult.appendChild(paragraph);
+        });
     });
-
 }
 // Mobile Hamburger Menu
 const menuToggle = document.getElementById("menu-toggle");

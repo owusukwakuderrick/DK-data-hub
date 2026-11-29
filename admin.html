@@ -33,6 +33,7 @@
     <main class="admin-dashboard" id="admin-dashboard" style="display: none;">
 
         <h1>Admin Dashboard</h1>
+        <button type="button" id="enable-sound-btn">Enable Notification Sound</button>
         <button type="button" id="logout-btn" style="margin-bottom: 15px; padding: 6px 14px; cursor: pointer;">Log Out</button>
 
         <p>Welcome to your business management panel.</p>
@@ -71,6 +72,12 @@
                     </button>
                     <button type="button" class="filter-btn" data-filter="Pending Payment">
                         Pending Payments
+                    </button>
+                    <button type="button" class="filter-btn" data-filter="Paid">
+                        Paid Orders
+                    </button>
+                    <button type="button" class="filter-btn" data-filter="Processing">
+                        Processing Orders
                     </button>
                     <button type="button" class="filter-btn" data-filter="Completed">
                         Completed Orders
@@ -117,7 +124,8 @@
             getDocs,
             updateDoc,
             query,
-            where
+            where,
+            onSnapshot,
         } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
         const firebaseConfig = {
@@ -161,25 +169,33 @@
         let activeFilter = "all";
 
         function updateStats(orders) {
-            let pending = 0;
-            let completed = 0;
-            let revenue = 0;
+        let pending = 0;
+        let completed = 0;
+        let revenue = 0;
 
-            orders.forEach((order) => {
-                if (order.status === "Pending Payment") {
-                    pending++;
-                }
-                if (order.status === "Completed") {
-                    completed++;
-                    revenue += Number(order.amount) || 0;
-                }
-            });
-
-            document.getElementById("admin-total-orders").textContent = orders.length;
-            document.getElementById("admin-pending-orders").textContent = pending;
-            document.getElementById("admin-completed-orders").textContent = completed;
-            document.getElementById("admin-revenue").textContent = revenue.toFixed(2);
+        orders.forEach((order) => {
+        if (order.status === "Pending Payment") {
+            pending++;
         }
+
+        if (order.status === "Completed") {
+            completed++;
+        }
+
+        if (
+            order.status === "Paid" ||
+            order.status === "Processing" ||
+            order.status === "Completed"
+        ) {
+            revenue += Number(order.amount) || 0;
+        }
+    });
+
+    document.getElementById("admin-total-orders").textContent = orders.length;
+    document.getElementById("admin-pending-orders").textContent = pending;
+    document.getElementById("admin-completed-orders").textContent = completed;
+    document.getElementById("admin-revenue").textContent = revenue.toFixed(2);
+}
 
         function renderOrdersList(orders) {
             const ordersList = document.getElementById("orders-list");
@@ -226,32 +242,58 @@
                             ${order.status}
                         </span>
                     </p>
-                    ${!isCompleted
-                        ? `<button type="button" class="complete-order-btn" data-ref="${order.reference}">Mark as Completed</button>`
-                        : `<button type="button" disabled class="completed-button">Order Completed ✓</button>`
-                    }
+                    <select class="order-status-select" data-ref="${order.reference}">
+    <option value="Pending Payment" ${order.status === "Pending Payment" ? "selected" : ""}>Pending Payment</option>
+    <option value="Paid" ${order.status === "Paid" ? "selected" : ""}>Paid</option>
+    <option value="Processing" ${order.status === "Processing" ? "selected" : ""}>Processing</option>
+    <option value="Completed" ${order.status === "Completed" ? "selected" : ""}>Completed</option>
+</select>
+
+<button type="button" class="save-order-status-btn" data-ref="${order.reference}">
+    Update Status
+</button>
                     <p>Date: ${order.date || ""}</p>
                 `;
 
                 ordersList.appendChild(card);
             });
 
-            ordersList.querySelectorAll(".complete-order-btn").forEach((btn) => {
-                btn.addEventListener("click", async () => {
-                    const ref = btn.dataset.ref;
-                    btn.disabled = true;
-                    btn.textContent = "Updating...";
-                    try {
-                        await updateDoc(doc(db, "orders", ref), { status: "Completed" });
-                        await loadOrdersFromFirestore();
-                    } catch (err) {
-                        console.error("Failed to mark order completed:", err);
-                        alert("Could not update order status.");
-                        btn.disabled = false;
-                        btn.textContent = "Mark as Completed";
-                    }
-                });
+            ordersList.querySelectorAll(".save-order-status-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+        const ref = btn.dataset.ref;
+        const select = Array.from(
+            ordersList.querySelectorAll(".order-status-select")
+        ).find((item) => item.dataset.ref === ref);
+
+        if (!select) return;
+
+        const newStatus = select.value;
+
+        if (
+            newStatus === "Paid" &&
+            !confirm("Have you independently verified this customer's payment?")
+        ) {
+            return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = "Updating...";
+
+        try {
+            await updateDoc(doc(db, "orders", ref), {
+                status: newStatus
             });
+
+            await loadOrdersFromFirestore();
+
+        } catch (err) {
+            console.error("Failed to update order:", err);
+            alert("Could not update order status.");
+            btn.disabled = false;
+            btn.textContent = "Update Status";
+        }
+    });
+});
         }
 
         function renderRecentOrders(orders) {
@@ -290,26 +332,138 @@
             });
         }
 
-        async function loadOrdersFromFirestore() {
-            const ordersList = document.getElementById("orders-list");
+        let unsubscribeOrders = null;
+let firstOrdersSnapshot = true;
+let notificationSoundEnabled = false;
+let notificationAudioContext = null;
+
+const soundButton = document.getElementById("enable-sound-btn");
+
+soundButton.addEventListener("click", async function() {
+    try {
+        const AudioContextClass =
+            window.AudioContext || window.webkitAudioContext;
+
+        notificationAudioContext =
+            notificationAudioContext || new AudioContextClass();
+
+        await notificationAudioContext.resume();
+
+        notificationSoundEnabled = true;
+        if ("Notification" in window) {
+    const permission = await Notification.requestPermission();
+
+    if (permission === "granted") {
+        alert("Browser notifications enabled!");
+    } else {
+        alert("Browser notifications were not allowed.");
+    }
+} else {
+    alert("Your browser does not support notifications.");
+}
+        soundButton.textContent = "🔔 Notification Sound Enabled";
+
+    } catch (error) {
+        console.error("Could not enable notification sound:", error);
+        alert("Your browser could not enable notification sound.");
+    }
+});
+
+function playOrderNotificationSound() {
+    if (!notificationSoundEnabled || !notificationAudioContext) return;
+
+    const oscillator = notificationAudioContext.createOscillator();
+    const gain = notificationAudioContext.createGain();
+
+    oscillator.connect(gain);
+    gain.connect(notificationAudioContext.destination);
+
+    oscillator.frequency.value = 880;
+    oscillator.type = "sine";
+
+    gain.gain.setValueAtTime(
+        0.3,
+        notificationAudioContext.currentTime
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        notificationAudioContext.currentTime + 0.5
+    );
+
+    oscillator.start();
+    oscillator.stop(notificationAudioContext.currentTime + 0.5);
+}
+
+    function loadOrdersFromFirestore() {
+    const ordersList = document.getElementById("orders-list");
+
+    if (ordersList) {
+        ordersList.innerHTML = "<p>Loading orders...</p>";
+    }
+
+    // Prevent duplicate Firebase listeners
+    if (unsubscribeOrders) {
+        unsubscribeOrders();
+    }
+
+    firstOrdersSnapshot = true;
+
+    unsubscribeOrders = onSnapshot(
+        collection(db, "orders"),
+
+        (snapshot) => {
+            // Notify admin when a new order arrives
+            if (!firstOrdersSnapshot) {
+                snapshot.docChanges().forEach((change) => {
+                    if (change.type === "added") {
+                        const newOrder = change.doc.data();
+
+                        playOrderNotificationSound();
+
+if ("Notification" in window && Notification.permission === "granted") {
+    new Notification("KD Data Hub - New Order!", {
+        body: "New customer order received. Reference: " +
+            (newOrder.reference || change.doc.id),
+        icon: "./icon-192.png"
+    });
+}
+
+alert(
+    "🔔 New customer order received! Reference: " +
+    (newOrder.reference || change.doc.id)
+);
+                    }
+                });
+            }
+
+            firstOrdersSnapshot = false;
+
+            allOrders = snapshot.docs.map((d) => ({
+                id: d.id,
+                ...d.data()
+            }));
+
+            allOrders.sort((a, b) =>
+                String(b.reference || "").localeCompare(
+                    String(a.reference || "")
+                )
+            );
+
+            updateStats(allOrders);
+            renderOrdersList(allOrders);
+            renderRecentOrders(allOrders);
+            },
+
+            (err) => {
+            console.error("Error listening to Firestore:", err);
+
             if (ordersList) {
-                ordersList.innerHTML = "<p>Loading orders...</p>";
-            }
-
-            try {
-                const snapshot = await getDocs(collection(db, "orders"));
-                allOrders = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-                allOrders.sort((a, b) => String(a.reference || "").localeCompare(String(b.reference || "")));
-
-                updateStats(allOrders);
-                renderOrdersList(allOrders);
-                renderRecentOrders(allOrders);
-            } catch (err) {
-                console.error("Error loading orders:", err);
-                if (ordersList) {
-                    ordersList.innerHTML = "<p style='color: red;'>Failed to load orders from Firestore.</p>";
+                ordersList.innerHTML =
+                    "<p style='color:red;'>Failed to load live orders.</p>";
                 }
-            }
+              }
+            );
         }
 
         if (searchInput) {

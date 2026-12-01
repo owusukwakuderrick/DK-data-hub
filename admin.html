@@ -33,6 +33,26 @@
     <main class="admin-dashboard" id="admin-dashboard" style="display: none;">
 
         <h1>Admin Dashboard</h1>
+        <!-- Recent Orders Section -->
+        <section class="recent-orders">
+
+            <h2>Recent Orders</h2>
+
+            <p class="section-description">
+                Your latest five customer orders.
+            </p>
+
+            <div id="recent-orders-list">
+                <p>Loading recent orders...</p>
+            </div>
+
+            <div class="view-all-orders">
+                <button type="button" onclick="document.querySelector('.order-management').scrollIntoView({ behavior: 'smooth' })">
+                    View All Orders →
+                </button>
+            </div>
+
+        </section>
         <button type="button" id="enable-sound-btn">Enable Notification Sound</button>
         <button type="button" id="logout-btn" style="margin-bottom: 15px; padding: 6px 14px; cursor: pointer;">Log Out</button>
 
@@ -90,26 +110,7 @@
             </section>
         </div>
 
-        <!-- Recent Orders Section -->
-        <section class="recent-orders">
-
-            <h2>Recent Orders</h2>
-
-            <p class="section-description">
-                Your latest five customer orders.
-            </p>
-
-            <div id="recent-orders-list">
-                <p>Loading recent orders...</p>
-            </div>
-
-            <div class="view-all-orders">
-                <button type="button" onclick="document.querySelector('.order-management').scrollIntoView({ behavior: 'smooth' })">
-                    View All Orders →
-                </button>
-            </div>
-
-        </section>
+        
     </main>
 
     <script src="script.js"></script>
@@ -197,7 +198,19 @@
     document.getElementById("admin-completed-orders").textContent = completed;
     document.getElementById("admin-revenue").textContent = revenue.toFixed(2);
 }
+        function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function(char) {
+        const entities = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        };
 
+        return entities[char];
+    });
+}
         function renderOrdersList(orders) {
             const ordersList = document.getElementById("orders-list");
             if (!ordersList) return;
@@ -206,13 +219,12 @@
 
             const filtered = orders.filter((order) => {
                 const matchesSearch =
-                    (order.name || "").toLowerCase().includes(term) ||
-                    (order.phone || "").toLowerCase().includes(term) ||
-                    (order.reference || "").toLowerCase().includes(term);
+    String(order.name || "").toLowerCase().includes(term) ||
+    String(order.phone || "").toLowerCase().includes(term) ||
+    String(order.reference || "").toLowerCase().includes(term);
 
-                const matchesFilter =
-                    activeFilter === "all" || order.status === activeFilter;
-
+const matchesFilter =
+    activeFilter === "all" || order.status === activeFilter;
                 return matchesSearch && matchesFilter;
             });
 
@@ -230,31 +242,34 @@
                 card.className = "order-card";
                 const isCompleted = order.status === "Completed";
 
-                card.innerHTML = `
-                    <h3>Order Reference: ${order.reference}</h3>
-                    <p>Customer: ${order.name || "Not provided"}</p>
-                    <p>Phone: ${order.phone}</p>
-                    <p>Network: ${order.network}</p>
-                    <p>Bundle: ${order.bundle}</p>
-                    <p>Payment: ${order.payment}</p>
-                    <p>Amount: GH₵${Number(order.amount || 0).toFixed(2)}</p>
-                    <p>Status:
-                        <span class="status-badge ${isCompleted ? "completed" : "pending"}">
-                            ${order.status}
-                        </span>
-                    </p>
-                    <select class="order-status-select" data-ref="${order.reference}">
-    <option value="Pending Payment" ${order.status === "Pending Payment" ? "selected" : ""}>Pending Payment</option>
-    <option value="Paid" ${order.status === "Paid" ? "selected" : ""}>Paid</option>
-    <option value="Processing" ${order.status === "Processing" ? "selected" : ""}>Processing</option>
-    <option value="Completed" ${order.status === "Completed" ? "selected" : ""}>Completed</option>
-</select>
+               card.innerHTML = `
+    <h3>Order Reference: ${escapeHTML(order.reference)}</h3>
+    <p>Customer: ${escapeHTML(order.name || "Not provided")}</p>
+    <p>Phone: ${escapeHTML(order.phone)}</p>
+    <p>Network: ${escapeHTML(order.network)}</p>
+    <p>Bundle: ${escapeHTML(order.bundle)}</p>
+    <p>Payment: ${escapeHTML(order.payment)}</p>
+    <p>Amount: GH₵${Number(order.amount || 0).toFixed(2)}</p>
 
-<button type="button" class="save-order-status-btn" data-ref="${order.reference}">
-    Update Status
-</button>
-                    <p>Date: ${order.date || ""}</p>
-                `;
+    <p>Status:
+        <span class="status-badge ${order.status === "Completed" ? "completed" : "pending"}">
+            ${escapeHTML(order.status)}
+        </span>
+    </p>
+
+    <select class="order-status-select" data-ref="${escapeHTML(order.reference)}">
+        <option value="Pending Payment" ${order.status === "Pending Payment" ? "selected" : ""}>Pending Payment</option>
+        <option value="Paid" ${order.status === "Paid" ? "selected" : ""}>Paid</option>
+        <option value="Processing" ${order.status === "Processing" ? "selected" : ""}>Processing</option>
+        <option value="Completed" ${order.status === "Completed" ? "selected" : ""}>Completed</option>
+    </select>
+
+    <button type="button" class="save-order-status-btn" data-ref="${escapeHTML(order.reference)}">
+        Update Status
+    </button>
+
+    <p>Date: ${escapeHTML(order.date || "")}</p>
+`;
 
                 ordersList.appendChild(card);
             });
@@ -337,18 +352,18 @@
                 const isCompleted = order.status === "Completed";
 
                 card.innerHTML = `
-                    <h3>${order.name || "Customer"}</h3>
-                    <p>Phone: ${order.phone}</p>
-                    <p>Network: ${order.network}</p>
-                    <p>Bundle: ${order.bundle}</p>
-                    <p>Amount: GH₵${Number(order.amount || 0).toFixed(2)}</p>
-                    <p>Status:
-                        <span class="status-badge ${isCompleted ? "completed" : "pending"}">
-                            ${order.status}
-                        </span>
-                    </p>
-                    <p>Date: ${order.date || ""}</p>
-                `;
+    <h3>${escapeHTML(order.name || "Customer")}</h3>
+    <p>Phone: ${escapeHTML(order.phone)}</p>
+    <p>Network: ${escapeHTML(order.network)}</p>
+    <p>Bundle: ${escapeHTML(order.bundle)}</p>
+    <p>Amount: GH₵${Number(order.amount || 0).toFixed(2)}</p>
+    <p>Status:
+        <span class="status-badge ${order.status === "Completed" ? "completed" : "pending"}">
+            ${escapeHTML(order.status)}
+        </span>
+    </p>
+    <p>Date: ${escapeHTML(order.date || "")}</p>
+`;
 
                 recentList.appendChild(card);
             });
@@ -501,18 +516,27 @@ alert(
             });
         });
 
-        onAuthStateChanged(auth, (user) => {
-            if (user) {
-                loginBox.style.display = "none";
-                dashboard.style.display = "block";
-                loadOrdersFromFirestore();
-            } else {
-                loginBox.style.display = "block";
-                dashboard.style.display = "none";
-                allOrders = [];
-            }
-        });
+        const adminEmail = "owusukwakuderrick@gmail.com";
 
+onAuthStateChanged(auth, async (user) => {
+    console.log("Signed-in email:", user ? user.email : "No user");
+    console.log("Admin email:", adminEmail);
+
+    if (user && user.email === adminEmail) {
+        loginBox.style.display = "none";
+        dashboard.style.display = "block";
+        loadOrdersFromFirestore();
+    } else {
+        loginBox.style.display = "block";
+        dashboard.style.display = "none";
+        allOrders = [];
+
+        if (user) {
+            await signOut(auth);
+            alert("Access denied. This account is not authorized to access the admin dashboard.");
+        }
+    }
+});
         async function handleSignIn() {
             const email = emailInput.value.trim();
             const password = passwordInput.value;

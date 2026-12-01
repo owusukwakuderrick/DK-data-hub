@@ -2472,3 +2472,24 @@ html[data-theme="dark"] .loader-content p,
 html[data-theme="dark"] .loader-content span {
     color: #cbd5e1;
 }
+/* Order Management - Side by Side Layout */
+#orders-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    align-items: start;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#orders-list .order-card {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Mobile layout */
+@media (max-width: 600px) {
+    #orders-list {
+        grid-template-columns: 1fr;
+    }
+}
